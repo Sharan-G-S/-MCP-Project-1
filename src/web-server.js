@@ -16,12 +16,12 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const defaultModel = process.env.GEMINI_MODEL || 'gemini-pro';
+const defaultModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 // API endpoint for chat
 app.post('/api/chat', async (req, res) => {
   try {
-    const { prompt, system, model, temperature } = req.body;
+    const { prompt, system, model } = req.body;
 
     if (!prompt) {
       return res.status(400).json({ error: 'Prompt is required' });
@@ -30,7 +30,7 @@ app.post('/api/chat', async (req, res) => {
     const modelInstance = genAI.getGenerativeModel({
       model: model || defaultModel,
       generationConfig: {
-        temperature: typeof temperature === 'number' ? temperature : 0.2,
+        temperature: 0.2,
       }
     });
 
@@ -46,7 +46,28 @@ app.post('/api/chat', async (req, res) => {
     res.json({ response: text });
   } catch (error) {
     console.error('Error generating content:', error);
-    res.status(500).json({ error: error.message || 'Failed to generate response' });
+    
+    let errorMessage = error.message || 'Failed to generate response';
+    let statusCode = 500;
+    
+    // Handle specific API errors with helpful messages
+    if (errorMessage.includes('429') || errorMessage.includes('Quota exceeded') || errorMessage.includes('RATE_LIMIT_EXCEEDED')) {
+      statusCode = 429;
+      if (errorMessage.includes('quota_limit_value":"0"')) {
+        errorMessage = 'API Quota Error: Your Gemini API key has no quota allocated (quota limit is 0). Please:\n\n' +
+          '1. Check that the Generative Language API is enabled in Google Cloud Console\n' +
+          '2. Verify your API key has proper permissions\n' +
+          '3. Request a quota increase at: https://cloud.google.com/docs/quotas/help/request_increase\n' +
+          '4. Try creating a new API key from: https://makersuite.google.com/app/apikey';
+      } else {
+        errorMessage = 'Rate Limit Exceeded: Too many requests. Please wait a minute and try again.';
+      }
+    } else if (errorMessage.includes('401') || errorMessage.includes('API key')) {
+      statusCode = 401;
+      errorMessage = 'Invalid API Key: Please check your GEMINI_API_KEY in the .env file.';
+    }
+    
+    res.status(statusCode).json({ error: errorMessage });
   }
 });
 

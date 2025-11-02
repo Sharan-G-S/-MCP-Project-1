@@ -7,7 +7,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 async function run() {
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  const model = process.env.GEMINI_MODEL || 'gemini-pro';
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
   const modelInstance = genAI.getGenerativeModel({
     model,

@@ -9,10 +9,10 @@ A powerful Model Context Protocol (MCP) server powered by **Google Gemini AI** w
 
 ## ✨ Features
 
-- 🤖 **Gemini AI Integration** - Powered by Google's Gemini Pro model
+- 🤖 **Gemini AI Integration** - Powered by Google's latest Gemini 2.5 models
 - 🌐 **Beautiful Web Frontend** - Modern, responsive chat interface
 - 🔌 **MCP Server Support** - Compatible with Model Context Protocol clients
-- ⚙️ **Customizable Settings** - Adjust model, temperature, and system instructions
+- ⚙️ **Customizable Settings** - Adjust model and system instructions
 - 📱 **Responsive Design** - Works seamlessly on desktop and mobile devices
 - 🚀 **Fast & Efficient** - Built with Express.js for optimal performance
 
@@ -45,7 +45,7 @@ Model Context Protocol (MCP) is a standardized protocol for AI assistants to sec
    Create a `.env` file in the project root:
    ```bash
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-pro
+   GEMINI_MODEL=gemini-2.5-flash
    ```
 
    > 💡 **Note:** Replace `your_gemini_api_key_here` with your actual Gemini API key.
@@ -68,8 +68,7 @@ http://localhost:3000
 **Features:**
 - 💬 Real-time chat with Gemini AI
 - ⚙️ Customizable system instructions
-- 🎚️ Temperature control (0-2)
-- 🔄 Model selection (gemini-pro, gemini-pro-vision)
+- 🔄 Model selection (Gemini 2.5 Flash, Gemini 2.5 Pro, Gemini 2.0 Flash, and more)
 
 ### Option 2: MCP Server Mode
 
@@ -131,8 +130,7 @@ Send a chat request to Gemini AI.
 {
   "prompt": "Your question here",
   "system": "Optional system instruction",
-  "model": "gemini-pro",
-  "temperature": 0.2
+  "model": "gemini-2.5-flash"
 }
 ```
 
@@ -152,15 +150,21 @@ The MCP server exposes an `ask_ai` tool with the following schema:
 - **Parameters:**
   - `prompt` (string, required) - User prompt/question
   - `system` (string, optional) - System instruction
-  - `model` (string, optional) - Gemini model name (default: `gemini-pro`)
-  - `temperature` (number, optional) - Temperature 0-2 (default: `0.2`)
+  - `model` (string, optional) - Gemini model name (default: `gemini-2.5-flash`)
+  
+  **Available Models:**
+  - `gemini-2.5-flash` - Fast and efficient (default)
+  - `gemini-2.5-pro` - Most capable model
+  - `gemini-2.0-flash` - Stable version
+  - `gemini-flash-latest` - Latest Flash release
+  - `gemini-pro-latest` - Latest Pro release
 
 ## 🌐 Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `GEMINI_API_KEY` | Your Google Gemini API key | Required |
-| `GEMINI_MODEL` | Gemini model to use | `gemini-pro` |
+| `GEMINI_MODEL` | Gemini model to use | `gemini-2.5-flash` |
 | `PORT` | Web server port | `3000` |
 
 ## 🎯 Use Cases
@@ -169,6 +173,13 @@ The MCP server exposes an `ask_ai` tool with the following schema:
 - 🔌 **MCP Integration** - Connect to MCP-compatible AI assistants
 - 🧪 **AI Experimentation** - Test and experiment with Gemini models
 - 📚 **Learning Tool** - Understand MCP protocol and Gemini API integration
+
+## 🔄 Recent Updates
+
+- ✅ Updated to latest Gemini 2.5 models (deprecated `gemini-pro` removed)
+- ✅ Improved error handling with helpful quota and API error messages
+- ✅ Simplified UI by removing temperature control (fixed at 0.2)
+- ✅ Added support for multiple Gemini model variants
 
 ## 🛡️ Security Notes
 

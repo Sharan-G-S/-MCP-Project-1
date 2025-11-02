@@ -4,7 +4,6 @@ const promptInput = document.getElementById('promptInput');
 const sendButton = document.getElementById('sendButton');
 const systemInput = document.getElementById('systemInput');
 const modelSelect = document.getElementById('modelSelect');
-const temperatureInput = document.getElementById('temperatureInput');
 
 function addMessage(content, role) {
     const messageDiv = document.createElement('div');
@@ -48,14 +47,29 @@ function addLoadingMessage() {
 function showError(message) {
     const errorDiv = document.createElement('div');
     errorDiv.className = 'error';
-    errorDiv.textContent = `Error: ${message}`;
+    
+    // Handle multi-line error messages (preserve line breaks)
+    const messageText = message.split('\n').map(line => {
+        const p = document.createElement('p');
+        p.textContent = line || '\u00A0'; // Non-breaking space for empty lines
+        return p;
+    });
+    
+    const errorLabel = document.createElement('p');
+    errorLabel.textContent = 'Error:';
+    errorLabel.style.fontWeight = 'bold';
+    errorLabel.style.marginBottom = '8px';
+    
+    errorDiv.appendChild(errorLabel);
+    messageText.forEach(p => errorDiv.appendChild(p));
+    
     messagesContainer.appendChild(errorDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
     
-    // Remove error after 5 seconds
+    // Remove error after 10 seconds (longer for helpful messages)
     setTimeout(() => {
         errorDiv.remove();
-    }, 5000);
+    }, 10000);
 }
 
 chatForm.addEventListener('submit', async (e) => {
@@ -80,7 +94,6 @@ chatForm.addEventListener('submit', async (e) => {
     try {
         const system = systemInput.value.trim();
         const model = modelSelect.value;
-        const temperature = parseFloat(temperatureInput.value) || 0.2;
         
         const response = await fetch('/api/chat', {
             method: 'POST',
@@ -90,8 +103,7 @@ chatForm.addEventListener('submit', async (e) => {
             body: JSON.stringify({
                 prompt,
                 system: system || undefined,
-                model,
-                temperature
+                model
             })
         });
         
